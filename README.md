@@ -1,6 +1,16 @@
 # Inbox Guard — SMS Spam Detection
 
-A small machine-learning demo that classifies SMS text as likely **spam** or **ham** (not spam). It turns the notebook experiment into a shareable Streamlit web app with a responsive interface, sample messages, confidence estimates, and privacy-conscious session-only processing.
+A small ML-powered web app that classifies SMS text as likely **spam** or **ham**. The project includes a responsive web UI and a Flask API, ready for Vercel deployment.
+
+## Deploy on Vercel
+
+1. Push this repository to GitHub.
+2. In [Vercel](https://vercel.com/), choose **Add New → Project** and import `sindhujanaragam/SMS-Spam-Detection`.
+3. Keep the project root at the repository root. Vercel uses `vercel.json` to build `app.py` as a Python function; do not set a separate build or output directory.
+4. Click **Deploy**. The project includes the Python dependencies in `requirements.txt` and the training CSV in the repository.
+5. Open the Vercel URL. The home page and `/api/predict` endpoint are served by the Flask app.
+
+For an existing Vercel project, go to **Settings → General → Framework Preset**, select **Other**, clear any custom build/output directory overrides, and redeploy from the latest commit. The entrypoint `app.py` exports the Flask WSGI application as `app`, which is what Vercel's Python runtime needs. Don't configure the project as a Streamlit app.
 
 ## Run locally
 
@@ -10,23 +20,13 @@ Python 3.9+ is recommended.
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\\Scripts\\activate
 pip install -r requirements.txt
-streamlit run app.py
+python app.py
 ```
 
-Open the local URL printed by Streamlit. The app reads `sms_spam_500_text_class_unclean.csv` from the repository root and trains its TF-IDF + Multinomial Naive Bayes pipeline when it starts.
-
-## Publish it on Streamlit Community Cloud
-
-1. Push this repository to GitHub.
-2. Sign in at [share.streamlit.io](https://share.streamlit.io/) with GitHub and authorize repository access.
-3. Choose **Create app**, select `sindhujanaragam/SMS-Spam-Detection`, branch `main`, and main file path `app.py`.
-4. Deploy. Streamlit installs the dependencies from `requirements.txt`.
-5. Share the generated `*.streamlit.app` URL.
-
-The repository is prepared for deployment, but the app is not publicly hosted until an owner deploys it through a hosting provider account.
+Then open [http://localhost:5000](http://localhost:5000). The app trains a TF-IDF + Multinomial Naive Bayes model from `sms_spam_500_text_class_unclean.csv` on first request and reuses it within each running process.
 
 ## Model and limitations
 
-The app trains on the repository's `sms_spam_500_text_class_unclean.csv` using TF-IDF word features and Multinomial Naive Bayes. The data is small and contains repeated/simple examples, so the model's confidence is not a calibrated probability and results may not generalize to real-world messages. Treat results as a learning/demo aid, not a security guarantee; verify senders and links independently. The app does not save submitted messages to a database.
+The model uses the repository's small SMS dataset. It includes repeated and synthetic examples, so its confidence is not a calibrated probability and performance may not generalize to real-world messages. Treat results as a learning/demo aid, not a security guarantee; verify senders and links independently. Submitted messages are processed in memory and are not written to a database. Hosting providers may still maintain standard operational logs.
 
-The original notebook, datasets, and experiment remain in the repository.
+The original Jupyter notebook and datasets remain available in the repository.

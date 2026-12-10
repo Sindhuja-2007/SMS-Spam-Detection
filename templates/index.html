@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6faf7">
+  <meta name="description" content="Check whether an SMS message looks like spam with a simple machine-learning demo.">
+  <title>Inbox Guard — SMS checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{font-family:'DM Sans',sans-serif;color:#17231d;background:#f6faf7;font-synthesis:none;text-rendering:optimizeLegibility;--green:#087f5b;--muted:#6b7972;--line:#e4ece7;--white:#fff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 74% 2%,#e9f6ee 0,transparent 34%),#f6faf7;min-height:100vh}
+    .shell{width:min(1100px,calc(100% - 48px));margin:auto}.topbar{height:88px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px;font:800 17px Manrope,sans-serif;letter-spacing:-.7px}.brand-icon{width:39px;height:39px;border-radius:14px;background:#dff4e9;display:grid;place-items:center;font-size:20px}.top-note{color:#708078;font-size:13px}.top-note span{color:#07805b;font-weight:700}
+    .hero{padding:53px 0 42px;display:grid;grid-template-columns:1.35fr .75fr;align-items:center;gap:56px}.eyebrow{font-size:11px;letter-spacing:1.7px;text-transform:uppercase;color:#07805b;font-weight:700;margin:0 0 15px}.hero h1{font:800 clamp(43px,6vw,68px)/1.04 Manrope,sans-serif;letter-spacing:-4px;max-width:680px;margin:0;color:#17231d}.hero h1 em{color:#07805b;font-style:normal}.intro{font-size:16px;line-height:1.75;color:#65736c;max-width:560px;margin:19px 0 0}.promise{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 14px 36px #193b2a0a}.promise h2,.card h2{font:800 16px Manrope,sans-serif;letter-spacing:-.4px;margin:0}.promise p{font-size:13px;color:var(--muted);margin:7px 0 18px}.promise ul{list-style:none;padding:0;margin:0;display:grid;gap:12px;color:#516058;font-size:13px}.promise li:before{content:'✦';color:#07805b;margin-right:10px}
+    .layout{display:grid;grid-template-columns:1.12fr .88fr;gap:22px;align-items:start}.card{background:var(--white);border:1px solid var(--line);border-radius:21px;padding:25px;box-shadow:0 12px 34px #193b2a07}.card-sub{font-size:13px;color:#758179;margin:7px 0 20px}.examples{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.examples-label{font-size:12px;font-weight:700;color:#69766f;margin-right:2px}.chip{border:1px solid #e1ebe4;background:#f8fbf9;border-radius:99px;color:#526159;font:600 11px 'DM Sans',sans-serif;padding:7px 11px;cursor:pointer;transition:.18s}.chip:hover{border-color:#9bd4b6;color:#087f5b;background:#eff9f3}.message{width:100%;height:164px;resize:vertical;border:1px solid #dfe8e2;border-radius:13px;background:#fbfdfb;padding:15px;color:#26332c;font:14px/1.6 'DM Sans',sans-serif;outline:none;transition:.18s}.message:focus{border-color:#4cae82;box-shadow:0 0 0 3px #e0f3e8}.message::placeholder{color:#a1aaa5}.input-meta{display:flex;justify-content:space-between;color:#89948e;font-size:11px;margin:8px 2px 14px}.submit{height:47px;width:100%;border:0;border-radius:12px;color:#fff;background:#087f5b;font:700 13px 'DM Sans',sans-serif;cursor:pointer;transition:.18s}.submit:hover{background:#066d4e;transform:translateY(-1px)}.submit:disabled{opacity:.65;cursor:wait;transform:none}.privacy{background:#f5f8f6;padding:12px 14px;border-radius:11px;color:#718077;font-size:11px;line-height:1.5;margin-top:14px}.result{display:none;margin-top:16px;border-radius:14px;padding:17px 18px}.result.show{display:block;animation:appear .24s ease-out}.result.spam{background:#fff1ef;border:1px solid #ffd9d3}.result.ham{background:#eaf7ef;border:1px solid #ccebd8}.result.review{background:#fff8e8;border:1px solid #f3e2b4}.result.error{display:block;background:#fff2f0;border:1px solid #ffd6d0;color:#9b3527;font-size:13px}.result-title{font:800 18px Manrope,sans-serif;letter-spacing:-.5px}.result-detail{color:#58665e;font-size:12px;line-height:1.55;margin-top:5px}.confidence{margin-top:11px;font-size:11px;color:#536159}.confidence-track{height:5px;border-radius:99px;background:#ffffffa8;margin-top:7px;overflow:hidden}.confidence-fill{height:100%;border-radius:99px;background:#087f5b;transition:width .5s ease}
+    .side-heading{font:800 17px Manrope,sans-serif;letter-spacing:-.5px;margin:2px 0 13px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}.stat{border:1px solid var(--line);border-radius:15px;padding:16px}.stat-label{font-size:11px;color:#748078;font-weight:600}.stat-value{font:800 24px Manrope,sans-serif;letter-spacing:-1px;margin-top:5px}.how{margin-top:15px}.how p{font-size:12px;line-height:1.8;color:#5e6c64;margin:16px 0 0}.how strong{color:#087f5b}.disclaimer{background:#f5f8f6;padding:12px 13px;border-radius:11px;color:#758179;font-size:11px;line-height:1.6;margin-top:16px}.footer{text-align:center;color:#8c9791;font-size:11px;padding:35px 0 28px}.footer a{color:#68776e;text-decoration:none}.footer a:hover{color:#087f5b}
+    @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:760px){.shell{width:min(100% - 32px,560px)}.topbar{height:72px}.top-note{font-size:11px}.hero{padding:38px 0 28px;grid-template-columns:1fr;gap:24px}.hero h1{letter-spacing:-2.7px}.intro{font-size:14px;margin-top:14px}.promise{padding:19px}.layout{grid-template-columns:1fr;gap:15px}.card{padding:20px}.side{order:2}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">🛡️</div>Inbox Guard</div>
+    <div class="top-note"><span>●</span> &nbsp;Private, instant message check</div>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">A calmer, safer inbox</p>
+        <h1>Know what’s in your <em>message.</em></h1>
+        <p class="intro">Paste an SMS and get a quick machine-learning signal on whether it looks like spam. Simple, private, and ready in a moment.</p>
+      </div>
+      <aside class="promise">
+        <h2>Built for a quick check</h2>
+        <p>A lightweight text classifier, right in your browser.</p>
+        <ul><li>Instant message screening</li><li>Clear confidence estimate</li><li>No account or message history</li></ul>
+      </aside>
+    </section>
+    <section class="layout" aria-label="SMS spam checker">
+      <div class="card">
+        <h2>Check a message</h2>
+        <p class="card-sub">Paste the text exactly as it appeared.</p>
+        <div class="examples" aria-label="Example messages">
+          <span class="examples-label">Try one:</span>
+          <button class="chip" type="button" data-message="Hey, are we still meeting for dinner tonight?">Everyday message</button>
+          <button class="chip" type="button" data-message="Congratulations! You have won a gift card. Click here to claim now!">Prize notification</button>
+          <button class="chip" type="button" data-message="Please review the attached file and let me know.">Work update</button>
+        </div>
+        <label for="message" style="position:absolute;left:-10000px">SMS message</label>
+        <textarea id="message" class="message" maxlength="2000" placeholder="Example: You have won a prize! Click here to claim…"></textarea>
+        <div class="input-meta"><span id="counter">0 / 2,000 characters</span><span>Nothing is stored</span></div>
+        <button id="submit" class="submit" type="button">Check message&nbsp; →</button>
+        <div class="privacy">🔒 &nbsp;Your message is used for this check only; this app does not save it.</div>
+        <div id="result" class="result" role="status" aria-live="polite"></div>
+      </div>
+      <aside class="side">
+        <h2 class="side-heading">Under the hood</h2>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Training examples</div><div class="stat-value">{{ "{:,}".format(training_rows) }}</div></div>
+          <div class="stat"><div class="stat-label">Spam examples</div><div class="stat-value">{{ "{:,}".format(spam_rows) }}</div></div>
+        </div>
+        <div class="card how">
+          <h2>How it works</h2>
+          <p><strong>01</strong> &nbsp;Message text becomes TF-IDF features.<br><strong>02</strong> &nbsp;Naive Bayes estimates spam vs. ham patterns.<br><strong>03</strong> &nbsp;See the result and confidence here.</p>
+          <div class="disclaimer">This is an educational demo trained on a small dataset, not a security guarantee. Never rely on it alone to decide whether a message is safe.</div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <footer class="shell footer">Inbox Guard · Educational SMS spam detection demo &nbsp;·&nbsp; <a href="https://github.com/sindhujanaragam/SMS-Spam-Detection" target="_blank" rel="noreferrer">View project on GitHub ↗</a></footer>
+  <script>
+    const input = document.getElementById('message');
+    const counter = document.getElementById('counter');
+    const button = document.getElementById('submit');
+    const result = document.getElementById('result');
+    input.addEventListener('input', () => { counter.textContent = `${input.value.length.toLocaleString()} / 2,000 characters`; });
+    document.querySelectorAll('[data-message]').forEach(chip => chip.addEventListener('click', () => {
+      input.value = chip.dataset.message;
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+      result.className = 'result';
+      result.replaceChildren();
+    }));
+    button.addEventListener('click', async () => {
+      if (!input.value.trim()) {
+        result.className = 'result error';
+        result.textContent = 'Add a message first, then run the check.';
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Checking message…';
+      result.className = 'result';
+      try {
+        const response = await fetch('/api/predict', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({message: input.value})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'The message could not be checked.');
+        const confidence = Math.round(data.confidence * 100);
+        const tone = confidence < 60 ? 'review' : data.label === 'spam' ? 'spam' : 'ham';
+        result.className = `result show ${tone}`;
+        result.innerHTML = `<div class="result-title"></div><div class="result-detail"></div><div class="confidence">Model confidence: <b>${confidence}%</b><div class="confidence-track"><div class="confidence-fill" style="width:${confidence}%"></div></div></div>`;
+        result.querySelector('.result-title').textContent = data.title;
+        result.querySelector('.result-detail').textContent = data.detail;
+      } catch (error) {
+        result.className = 'result error';
+        result.textContent = error.message || 'Something went wrong. Please try again.';
+      } finally {
+        button.disabled = false;
+        button.innerHTML = 'Check message&nbsp; →';
+      }
+    });
+  </script>
+</body>
+</html>
